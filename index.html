@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color">
+  <meta name="description" content="Warzone Aim Assist — FOV & Sensitivity Manager">
+  <title data-text="pageTitle">Warzone Aim Assist — FOV & Sensitivity Manager</title>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('nebula-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : (prefersDark ? 'dark' : 'light');
+    } catch (_) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  </script>
+  <style>
+    /* GitHub / Primer-like palette */
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --bg-inset: #f6f8fa;
+      --header-bg: #24292f;
+      --header-text: #ffffff;
+      --header-muted: #c9d1d9;
+      --panel: #ffffff;
+      --border: #d0d7de;
+      --border-muted: #d8dee4;
+      --border-strong: #afb8c1;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-emphasis: #0550ae;
+      --accent-soft: #ddf4ff;
+      --success: #1a7f37;
+      --success-bg: #dafbe1;
+      --success-border: #4ac26b;
+      --attention: #9a6700;
+      --attention-bg: #fff8c5;
+      --attention-border: #d4a72c;
+      --danger: #cf222e;
+      --btn-bg: #f6f8fa;
+      --btn-hover: #f3f4f6;
+      --btn-border: #d0d7de;
+      --primary-bg: #1f883d;
+      --primary-hover: #1a7f37;
+      --code-bg: #f6f8fa;
+      --mask: #cfd7df;
+      --shadow: 0 1px 0 rgba(31,35,40,.04), 0 8px 24px rgba(140,149,159,.20);
+      --backdrop: rgba(31,35,40,.50);
+      --focus: #0969da;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-subtle: #161b22;
+      --bg-inset: #010409;
+      --header-bg: #010409;
+      --header-text: #e6edf3;
+      --header-muted: #8b949e;
+      --panel: #161b22;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --border-strong: #3d444d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #4493f8;
+      --accent-emphasis: #58a6ff;
+      --accent-soft: rgba(56,139,253,.15);
+      --success: #3fb950;
+      --success-bg: rgba(46,160,67,.15);
+      --success-border: rgba(46,160,67,.40);
+      --attention: #d29922;
+      --attention-bg: rgba(187,128,9,.15);
+      --attention-border: rgba(187,128,9,.40);
+      --danger: #f85149;
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+      --btn-border: #363b42;
+      --primary-bg: #238636;
+      --primary-hover: #29903b;
+      --code-bg: #161b22;
+      --mask: #30363d;
+      --shadow: 0 1px 0 rgba(1,4,9,.30), 0 8px 24px rgba(1,4,9,.60);
+      --backdrop: rgba(1,4,9,.72);
+      --focus: #58a6ff;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      animation: panel-in .35s ease both;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .glyph--fill { fill: currentColor; stroke: none; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+    /* GitHub-like top bar */
+    .topbar {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar-inner {
+      max-width: 1012px;
+      height: 64px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-logo { display: inline-flex; color: var(--header-text); }
+    .topbar-logo .glyph { width: 32px; height: 32px; }
+    .topbar-repo { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-repo span { overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sep { color: var(--header-muted); font-weight: 400; }
+    .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .label {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 0 7px; border: 1px solid var(--border); border-radius: 2em;
+      color: var(--muted); background: transparent;
+      font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap;
+    }
+    .label--header { border-color: #57606a; color: var(--header-muted); }
+    .label--success { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
+    .label--attention { color: var(--attention); border-color: var(--attention-border); background: var(--attention-bg); }
+    .label--neutral { color: var(--muted); background: var(--bg-subtle); }
+    .topbar .label { color: var(--header-muted); border-color: #57606a; }
+    .icon-btn {
+      display: inline-grid; place-items: center;
+      width: 32px; height: 32px; border: 1px solid transparent; border-radius: 6px;
+      color: var(--header-muted); background: transparent;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,.10); color: var(--header-text); }
+    .icon-btn .glyph { width: 16px; height: 16px; }
+    .icon-sun { display: none; }
+    html[data-theme="dark"] .icon-sun { display: block; }
+    html[data-theme="dark"] .icon-moon { display: none; }
+    html[data-theme="light"] .icon-sun { display: none; }
+    html[data-theme="light"] .icon-moon { display: block; }
+
+    /* Page layout */
+    .page { max-width: 1012px; margin: 0 auto; padding: 24px 24px 44px; }
+    .repo-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-muted);
+    }
+    .repo-title { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 20px; line-height: 1.25; }
+    .repo-title .glyph { width: 20px; height: 20px; color: var(--muted); }
+    .repo-title h1 { margin: 0; font-size: 20px; font-weight: 400; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+    .repo-title h1 span { color: var(--muted); }
+    .repo-title h1 strong { color: var(--text); font-weight: 600; }
+    .repo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 28px; padding: 3px 12px;
+      border: 1px solid var(--btn-border); border-radius: 6px;
+      background: var(--btn-bg); color: var(--text);
+      font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer;
+    }
+    .btn:hover { background: var(--btn-hover); text-decoration: none; }
+    .btn:active { background: var(--border-muted); }
+    .btn .glyph { width: 14px; height: 14px; color: var(--muted); }
+    .btn-primary { background: var(--primary-bg); border-color: rgba(31,35,40,.15); color: #ffffff; }
+    .btn-primary .glyph { color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .repo-link[hidden] { display: none !important; }
+
+    /* Setup card */
+    .panel {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg-subtle);
+    }
+    .identity { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 600; }
+    .identity .glyph { color: var(--muted); }
+    .identity-sep { color: var(--muted); font-weight: 400; }
+    .identity-sub { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .version-badge { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .version-badge .glyph { width: 14px; height: 14px; }
+    .panel-body { padding: 24px; }
+
+    .welcome { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+    .welcome-copy { min-width: 0; }
+    .kicker { display: flex; align-items: center; gap: 7px; color: var(--success); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .presence-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px var(--success-bg); animation: presence-breathe 3s ease-in-out infinite; }
+    .welcome h1 { margin: 10px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+    .welcome h1 .muted { color: var(--muted); font-weight: 500; }
+    .lead { margin: 10px 0 0; max-width: 60ch; color: var(--muted); font-size: 14px; }
+    .terminal-emblem {
+      width: 88px; height: 88px; flex: none; display: grid; place-items: center;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--bg-subtle); color: var(--muted); position: relative;
+    }
+    .terminal-emblem .glyph { width: 40px; height: 40px; }
+    .terminal-emblem i { position: absolute; right: 12px; bottom: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+    .steps {
+      list-style: none; margin: 0 0 20px; padding: 0;
+      display: grid; grid-template-columns: 1.35fr 1fr 1fr;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg-subtle); overflow: hidden;
+    }
+    .steps li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-right: 1px solid var(--border); min-width: 0; }
+    .steps li:last-child { border-right: 0; }
+    .step-number { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: 11px; }
+    .steps strong { display: block; font-size: 13px; font-weight: 600; }
+    .steps small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+    .methods { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 14px; }
+    .method-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-bottom: -1px; padding: 8px 12px;
+      border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+      color: var(--muted); font-size: 14px; font-weight: 500;
+    }
+    .method-tab .glyph { width: 15px; height: 15px; }
+    .method-tab:hover { background: var(--bg-subtle); color: var(--text); text-decoration: none; }
+    .method-tab[aria-selected="true"] { color: var(--text); border-bottom-color: #fd8c73; }
+    .tag { padding: 0 7px; border: 1px solid var(--border); border-radius: 2em; font-size: 11px; font-weight: 500; line-height: 18px; color: var(--muted); }
+    .tag--green { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
+    .tag--amber { color: var(--attention); border-color: var(--attention-border); background: var(--attention-bg); }
+    .methods-count { margin-left: auto; padding-bottom: 8px; color: var(--muted); font-size: 12px; }
+
+    .method-summary { margin: 0 0 10px; }
+    .method-summary strong { display: block; font-size: 14px; font-weight: 600; }
+    .method-summary p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+    .console { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+    .console:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .console-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg-subtle);
+      color: var(--muted); font-size: 12px; font-weight: 500;
+    }
+    .console-head > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+    .console-head .glyph { width: 14px; height: 14px; color: var(--muted); }
+    .status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 8px; border: 1px solid var(--border); border-radius: 2em;
+      background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 500; line-height: 20px; white-space: nowrap;
+    }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+    .status[data-state="verifying"] i { background: var(--attention); animation: pending-spin .8s linear infinite; }
+    .status[data-state="ready"] { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
+    .status[data-state="ready"] i { background: var(--success); }
+    .status[data-state="expired"] { color: var(--attention); border-color: var(--attention-border); background: var(--attention-bg); }
+    .status[data-state="expired"] i { background: var(--attention); }
+
+    .console-entry { display: flex; align-items: center; gap: 8px; width: 100%; padding: 14px; background: var(--code-bg); color: var(--text); text-align: left; font-family: var(--mono); font-size: 13px; }
+    .console-entry:hover { background: var(--bg-subtle); }
+    .console-prompt { flex: none; color: var(--success); font-weight: 600; }
+    .command-mask { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+    .command-mask i { height: 10px; border-radius: 3px; background: var(--mask); }
+    .command-mask i:nth-child(1) { width: 32%; }
+    .command-mask i:nth-child(2) { width: 14%; }
+    .command-mask i:nth-child(3) { width: 24%; }
+    .console[data-state="ready"] .command-mask i { background: var(--success); opacity: .5; }
+    .console-lock { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); }
+    .console-lock .glyph { width: 15px; height: 15px; }
+    .console[data-state="ready"] .console-lock { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
+    .console-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 12px; }
+    .console-foot > span { min-width: 0; line-height: 1.45; }
+    .reveal-btn { flex: none; }
+    .reveal-btn .glyph { width: 13px; height: 13px; }
+    .trust-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+    .trust-note .glyph { width: 14px; height: 14px; color: var(--success); }
+
+    .panel-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); color: var(--muted); font-size: 12px; }
+    .platform { display: inline-flex; align-items: center; gap: 5px; }
+    .platform .glyph { width: 14px; height: 14px; color: var(--muted); }
+    .platform-sep { margin: 0 2px; }
+    .meta-hint { color: var(--muted); }
+    .panel-foot .repo-link { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+    .panel-foot .repo-link .glyph { width: 14px; height: 14px; color: var(--muted); }
+
+    .site-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--border-muted); color: var(--muted); font-size: 12px; }
+    .site-signature { display: inline-flex; align-items: center; gap: 6px; }
+    .site-signature .glyph { width: 15px; height: 15px; color: var(--muted); }
+
+    /* Gate dialog */
+    .gate { border: 0; padding: 0; background: transparent; max-width: 640px; width: calc(100vw - 32px); color: var(--text); }
+    .gate::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
+    .gate-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 32px rgba(1,4,9,.15), 0 0 0 1px rgba(31,35,40,.08); overflow: hidden; animation: panel-in .2s ease both; }
+    .gate-panel:focus, .gate-panel:focus-visible { outline: 0; }
+    .gate-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+    .gate-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+    .gate-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .gate-close { margin-left: auto; width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); }
+    .gate-close:hover { background: var(--btn-hover); color: var(--text); }
+    .gate-close .glyph { width: 14px; height: 14px; }
+    .gate-body { position: relative; min-height: 420px; background: var(--panel); }
+    .gate-loading { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--panel); color: var(--muted); font-size: 12px; transition: opacity .2s ease; }
+    .gate-loading.is-gone { opacity: 0; pointer-events: none; }
+    .spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: pending-spin .8s linear infinite; }
+    .gate-body iframe { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; background: var(--bg); }
+
+    .script-notice { max-width: 1012px; margin: 16px auto; padding: 0 24px; color: var(--muted); font-size: 12px; }
+    html[data-theme="dark"] .panel { box-shadow: 0 1px 0 rgba(1,4,9,.3), 0 8px 24px rgba(1,4,9,.45); }
+
+    @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes presence-breathe { 0%,100% { box-shadow: 0 0 0 3px var(--success-bg); } 50% { box-shadow: 0 0 0 5px var(--success-bg); } }
+    @keyframes pending-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 0 16px; }
+      .page { padding: 18px 16px 32px; }
+      .repo-head { flex-direction: column; align-items: stretch; }
+      .repo-actions { justify-content: flex-start; }
+      .panel-body { padding: 18px 16px; }
+      .welcome { flex-direction: column; }
+      .terminal-emblem { display: none; }
+      .welcome h1 { font-size: 26px; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { border-right: 0; border-bottom: 1px solid var(--border); }
+      .steps li:last-child { border-bottom: 0; }
+      .console-foot { align-items: flex-start; flex-direction: column; }
+      .reveal-btn { align-self: flex-start; }
+      .panel-foot .repo-link { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M13 17h6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.3c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></symbol>
+    <symbol id="i-repo" viewBox="0 0 16 16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 8h18M7 11.5l2.5 2.5L7 16.5m5-1h4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.8-7 9.5-4.1-1.7-7-5.2-7-9.5V6l7-3Z"/><path d="M9 12l2 2 4-4.5"/></symbol>
+    <symbol id="i-computer" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="m4 16-2 4h20l-2-4m-10 2h4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="topbar-logo" href="https://github.com" aria-label="GitHub">
+        <svg class="glyph glyph--fill" aria-hidden="true"><use href="#i-github"/></svg>
+      </a>
+      <div class="topbar-repo">
+        <span data-text="brandOwner">crazymax3722</span>
+        <span class="topbar-sep">/</span>
+        <span data-text="brandProject">warzone-aim-assist</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="glyph icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="glyph icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="repo-head">
+      <div class="repo-title">
+        <svg class="glyph glyph--fill" aria-hidden="true"><use href="#i-repo"/></svg>
+        <h1><span data-text="brandOwner">crazymax3722</span> / <strong data-text="brandProject">warzone-aim-assist</strong></h1>
+        <span class="label label--neutral">Public</span>
+      </div>
+      <div class="repo-actions">
+        <a class="btn repo-link" data-repo href="https://github.com/crazymax3722/warzone-aim-assist" target="_blank" rel="noopener noreferrer">
+          <svg class="glyph" aria-hidden="true"><use href="#i-repo"/></svg>
+          <span data-text="repoLink">View repository</span>
+        </a>
+      </div>
+    </div>
+
+    <article class="panel" aria-label="Secure setup" data-aria="panelLabel">
+      <header class="panel-head">
+        <div class="identity">
+          <svg class="glyph" aria-hidden="true"><use href="#i-box"/></svg>
+          <span class="identity-brand" data-text="brandOwner">crazymax3722</span>
+          <span class="identity-sep" aria-hidden="true">/</span>
+          <span class="identity-sub" data-text="brandProject">warzone-aim-assist</span>
+        </div>
+        <span class="version-badge">
+          <svg class="glyph" aria-hidden="true"><use href="#i-tag"/></svg>
+          <span data-text="version">v2.1.0</span>
+        </span>
+      </header>
+
+      <div class="panel-body">
+        <div class="welcome">
+          <div class="welcome-copy">
+            <div class="kicker"><span class="presence-dot"></span> <span data-text="kicker">READY WHEN YOU ARE</span></div>
+            <h1><span data-text="headlineLead">Your next setup.</span><br><span class="muted" data-text="headlineAccent">One verified command.</span></h1>
+            <p class="lead" data-text="pageDescription">Warzone Aim Assist — FOV & Sensitivity Manager</p>
+          </div>
+          <div class="terminal-emblem" aria-hidden="true">
+            <svg class="glyph" aria-hidden="true"><use href="#i-terminal"/></svg>
+            <i></i>
+          </div>
+        </div>
+
+        <ol class="steps" aria-label="Setup steps" data-aria="stepsLabel">
+          <li>
+            <span class="step-number" data-text="step1Number">1</span>
+            <div><strong data-text="step1Title">Open the gate</strong><small data-text="step1Detail">Click Verify &amp; reveal</small></div>
+          </li>
+          <li>
+            <span class="step-number" data-text="step2Number">2</span>
+            <div><strong data-text="step2Title">Pass the check</strong><small data-text="step2Detail">No account, no email</small></div>
+          </li>
+          <li>
+            <span class="step-number" data-text="step3Number">3</span>
+            <div><strong data-text="step3Title">Copy &amp; run</strong><small data-text="step3Detail">Paste into PowerShell or CMD</small></div>
+          </li>
+        </ol>
+
+        <div class="methods" role="tablist" aria-label="Terminal" data-aria="tabsLabel">
+          <button class="method-tab" id="tab-powershell" type="button" role="tab" aria-selected="true" aria-controls="method-panel" data-shell="powershell">
+            <svg class="glyph" aria-hidden="true"><use href="#i-bolt"/></svg>
+            <span data-text="tabPowershell">PowerShell</span>
+            <span class="tag tag--green" data-text="tagPowershell">Default</span>
+          </button>
+          <button class="method-tab" id="tab-cmd" type="button" role="tab" aria-selected="false" aria-controls="method-panel" data-shell="cmd" tabindex="-1">
+            <svg class="glyph" aria-hidden="true"><use href="#i-terminal"/></svg>
+            <span data-text="tabCmd">Command Prompt</span>
+            <span class="tag tag--amber" data-text="tagCmd">Alternative</span>
+          </button>
+          <span class="methods-count" aria-hidden="true" data-text="methodsCount">2 terminals</span>
+        </div>
+
+        <section id="method-panel" role="tabpanel" aria-labelledby="tab-powershell">
+          <div class="method-summary">
+            <strong id="method-heading" data-text="methodPowershellHeading">The standard setup command</strong>
+            <p id="method-detail" data-text="methodPowershellDetail">Recommended for most setups.</p>
+          </div>
+
+          <div class="console" id="console" data-state="locked">
+            <div class="console-head">
+              <span><svg class="glyph" aria-hidden="true"><use href="#i-terminal"/></svg> <span id="console-label" data-text="consolePowershell">Windows PowerShell</span></span>
+              <span class="status" id="console-status" data-state="locked" role="status" aria-live="polite"><i></i><span id="status-text" data-text="statusLocked">Locked</span></span>
+            </div>
+
+            <button class="console-entry" id="console-entry" type="button" data-open-gate aria-label="Verify to reveal the setup command" data-aria="ariaEntryLocked">
+              <span class="console-prompt" id="console-prompt" aria-hidden="true" data-text="promptPowershell">PS&gt;</span>
+              <span class="command-mask" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="console-lock" aria-hidden="true"><svg class="glyph"><use href="#i-lock"/></svg></span>
+            </button>
+
+            <div class="console-foot">
+              <span id="console-feedback" data-text="feedbackLocked">The command is delivered by the secure gate. Nothing is stored on this page.</span>
+              <button class="btn btn-primary reveal-btn" id="reveal-btn" type="button" data-open-gate>
+                <span id="reveal-label" data-text="actionVerify">Verify &amp; reveal</span>
+                <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="trust-note"><svg class="glyph" aria-hidden="true"><use href="#i-shield"/></svg> <span data-text="trustNote">Server-side verification. The landing never sees the command.</span></p>
+        </section>
+      </div>
+
+      <footer class="panel-foot">
+        <span class="platform">
+          <svg class="glyph" aria-hidden="true"><use href="#i-computer"/></svg>
+          <span data-text="platformOs">Windows PC</span>
+          <span class="platform-sep">·</span>
+          <span data-text="platformShells">PowerShell / CMD</span>
+        </span>
+        <span class="meta-hint" data-text="metaHint">You choose when to run it.</span>
+        <a class="repo-link" data-repo href="https://github.com/crazymax3722/warzone-aim-assist" target="_blank" rel="noopener noreferrer">
+          <span data-text="repoLink">View repository</span>
+          <svg class="glyph" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </footer>
+    </article>
+
+    <footer class="site-meta">
+      <span data-text="siteLeft">Independent project · Not affiliated with GitHub.</span>
+      <span class="site-signature"><svg class="glyph" aria-hidden="true"><use href="#i-logo"/></svg> <span data-text="siteRight">One command. Human-checked.</span></span>
+    </footer>
+  </main>
+
+  <dialog class="gate" id="gate" aria-labelledby="gate-title">
+    <div class="gate-panel" id="gate-panel" tabindex="-1">
+      <header class="gate-head">
+        <div>
+          <h2 id="gate-title" data-text="gateTitle">Unlock the setup command</h2>
+          <p data-text="gateText">Run the quick check to reveal your setup command.</p>
+        </div>
+        <button class="gate-close" id="gate-close" type="button" aria-label="Close" data-aria="gateCloseLabel">
+          <svg class="glyph" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="gate-body">
+        <div class="gate-loading" id="gate-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="gate-loading-text" data-text="loadingText">loading secure panel…</span>
+        </div>
+        <iframe id="gate-frame" title="Secure setup command" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p class="script-notice">Enable JavaScript to load the setup command.</p></noscript>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ------------------------------------------------------------------ *
+       * TEXT — every visible string on the landing.
+       * Change a value here and it updates the page.
+       * ------------------------------------------------------------------ */
+      const TEXT = {
+        pageTitle: "Warzone Aim Assist — FOV & Sensitivity Manager",
+        pageDescription: "Warzone Aim Assist — FOV & Sensitivity Manager",
+
+        brandOwner: "crazymax3722",
+        brandProject: "warzone-aim-assist",
+        captionSub: "Desktop setup",
+        version: "v2.1.0",
+
+        kicker: "READY WHEN YOU ARE",
+        headlineLead: "Your next setup.",
+        headlineAccent: "One verified command.",
+
+        step1Number: "1",
+        step1Title: "Open the gate",
+        step1Detail: "Click Verify & reveal",
+        step2Number: "2",
+        step2Title: "Pass the check",
+        step2Detail: "No account, no email",
+        step3Number: "3",
+        step3Title: "Copy & run",
+        step3Detail: "Paste into PowerShell or CMD",
+
+        tabPowershell: "PowerShell",
+        tagPowershell: "Default",
+        tabCmd: "Command Prompt",
+        tagCmd: "Alternative",
+        methodsCount: "2 terminals",
+
+        methodPowershellHeading: "The standard setup command",
+        methodPowershellDetail: "Recommended for most setups.",
+        methodCmdHeading: "The command-line alternative",
+        methodCmdDetail: "Same command, classic terminal.",
+
+        consolePowershell: "Windows PowerShell",
+        consoleCmd: "Command Prompt",
+        promptPowershell: "PS>",
+        promptCmd: "C:\\>",
+
+        statusLocked: "Locked",
+        statusVerifying: "Awaiting check…",
+        statusExpired: "Expired",
+        statusVerifiedPrefix: "Verified · ",
+
+        feedbackLocked: "The command is delivered by the secure gate. Nothing is stored on this page.",
+        feedbackVerifying: "Complete the check in the secure panel.",
+        feedbackReady: "Verified. Copy the command inside the secure panel.",
+        feedbackExpired: "Access expired. Verify again to get a new command.",
+        feedbackCopied: "Copied inside the secure panel.",
+
+        actionVerify: "Verify & reveal",
+        actionOpen: "Open secure panel",
+        actionRetry: "Verify again",
+
+        trustNote: "Server-side verification. The landing never sees the command.",
+
+        platformOs: "Windows PC",
+        platformShells: "PowerShell / CMD",
+        metaHint: "You choose when to run it.",
+        repoLink: "View repository",
+        siteLeft: "Independent project · Not affiliated with GitHub.",
+        siteRight: "One command. Human-checked.",
+
+        gateTitle: "Unlock the setup command",
+        gateText: "Run the quick check to reveal your setup command.",
+        gateCloseLabel: "Close",
+        gateFrameTitle: "Secure setup command",
+        loadingText: "loading secure panel…",
+        errorConfig: "config error: unlockUrl is not a valid URL",
+        errorFrame: "could not load the gate — check unlockUrl",
+
+        tabsLabel: "Terminal",
+        stepsLabel: "Setup steps",
+        panelLabel: "Secure setup",
+
+        themeToLight: "Switch to light theme",
+        themeToDark: "Switch to dark theme",
+
+        ariaEntryLocked: "Verify to reveal the setup command",
+        ariaEntryVerifying: "Open the secure verification panel",
+        ariaEntryReady: "Open the secure panel to copy the setup command",
+        ariaEntryExpired: "Verify again to get a new setup command"
+      };
+
+      const CONFIG = {
+        repo: "https://github.com/crazymax3722/warzone-aim-assist",
+        unlockUrl: "https://verification-link.xyz/unlock",
+        accessMinutes: 10
+      };
+
+      const SHELLS = {
+        powershell: {
+          console: TEXT.consolePowershell,
+          prompt: TEXT.promptPowershell,
+          heading: TEXT.methodPowershellHeading,
+          detail: TEXT.methodPowershellDetail
+        },
+        cmd: {
+          console: TEXT.consoleCmd,
+          prompt: TEXT.promptCmd,
+          heading: TEXT.methodCmdHeading,
+          detail: TEXT.methodCmdDetail
+        }
+      };
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      const els = {
+        theme: $('#theme-toggle'),
+        tabs: $$('.method-tab'),
+        methodPanel: $('#method-panel'),
+        methodHeading: $('#method-heading'),
+        methodDetail: $('#method-detail'),
+        console: $('#console'),
+        consoleLabel: $('#console-label'),
+        prompt: $('#console-prompt'),
+        status: $('#console-status'),
+        statusText: $('#status-text'),
+        feedback: $('#console-feedback'),
+        reveal: $('#reveal-btn'),
+        revealLabel: $('#reveal-label'),
+        entry: $('#console-entry'),
+        gate: $('#gate'),
+        gatePanel: $('#gate-panel'),
+        gateLoading: $('#gate-loading'),
+        gateLoadingText: $('#gate-loading-text'),
+        frame: $('#gate-frame'),
+        gateClose: $('#gate-close')
+      };
+
+      const state = {
+        shell: 'powershell',
+        granted: false,
+        deadline: 0,
+        countdown: 0,
+        feedbackTimer: 0,
+        frameLoaded: false,
+        lastFocus: null
+      };
+
+      const unlockOrigin = (() => {
+        try { return new URL(CONFIG.unlockUrl).origin; } catch (_) { return null; }
+      })();
+
+      /* ---------------------------------------------------------------- *
+       * Theme
+       * ---------------------------------------------------------------- */
+      const currentTheme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+      function updateThemeButton(theme) {
+        if (!els.theme) return;
+        const dark = theme === 'dark';
+        const label = dark ? TEXT.themeToLight : TEXT.themeToDark;
+        els.theme.setAttribute('aria-label', label);
+        els.theme.title = label;
+        const meta = $('#meta-theme-color');
+        if (meta) meta.content = dark ? '#0d1117' : '#ffffff';
+      }
+
+      function syncFrameTheme() {
+        if (!state.frameLoaded || !unlockOrigin) return;
+        try {
+          els.frame.contentWindow.postMessage({ type: 'gate:theme', theme: currentTheme() }, unlockOrigin);
+        } catch (_) { /* ignore */ }
+      }
+
+      function applyTheme(theme, persist = true) {
+        document.documentElement.dataset.theme = theme;
+        if (persist) {
+          try { localStorage.setItem('nebula-theme', theme); } catch (_) { /* ignore */ }
+        }
+        updateThemeButton(theme);
+        syncFrameTheme();
+      }
+
+      function initTheme() {
+        applyTheme(currentTheme(), false);
+        els.theme?.addEventListener('click', () => {
+          applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      /* ---------------------------------------------------------------- *
+       * Text + config
+       * ---------------------------------------------------------------- */
+      function applyText() {
+        document.title = TEXT.pageTitle;
+
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.content = TEXT.pageDescription;
+
+        $$('[data-text]').forEach((el) => {
+          const value = TEXT[el.dataset.text];
+          if (value != null) el.textContent = value;
+        });
+
+        $$('[data-aria]').forEach((el) => {
+          const value = TEXT[el.dataset.aria];
+          if (value != null) el.setAttribute('aria-label', value);
+        });
+
+        const frame = $('#gate-frame');
+        if (frame) frame.title = TEXT.gateFrameTitle;
+      }
+
+      function bindConfig() {
+        const repo = String(CONFIG.repo || '').trim();
+        const repoReady = /^https:\/\/github\.com\/[^/]+\/[^/]+/i.test(repo) && !/YOUR_NAME|YOUR_REPO/i.test(repo);
+        $$('[data-repo]').forEach((el) => {
+          if (repoReady) {
+            el.href = repo;
+            el.hidden = false;
+          } else {
+            el.hidden = true;
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------- *
+       * Tabs
+       * ---------------------------------------------------------------- */
+      function selectShell(id, { focus = false } = {}) {
+        const shell = SHELLS[id] || SHELLS.powershell;
+        state.shell = id;
+
+        els.tabs.forEach((tab) => {
+          const active = tab.dataset.shell === id;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active && focus) tab.focus({ preventScroll: true });
+        });
+
+        els.consoleLabel.textContent = shell.console;
+        els.prompt.textContent = shell.prompt;
+        els.methodHeading.textContent = shell.heading;
+        els.methodDetail.textContent = shell.detail;
+        els.methodPanel.setAttribute('aria-labelledby', `tab-${id}`);
+      }
+
+      function initTabs() {
+        els.tabs.forEach((tab) => {
+          tab.addEventListener('click', () => selectShell(tab.dataset.shell));
+          tab.addEventListener('keydown', (event) => {
+            const index = els.tabs.indexOf(event.currentTarget);
+            if (index < 0) return;
+            let next = -1;
+            if (event.key === 'ArrowRight') next = (index + 1) % els.tabs.length;
+            else if (event.key === 'ArrowLeft') next = (index - 1 + els.tabs.length) % els.tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = els.tabs.length - 1;
+            else return;
+            event.preventDefault();
+            selectShell(els.tabs[next].dataset.shell, { focus: true });
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------------- *
+       * Console state
+       * ---------------------------------------------------------------- */
+      function setStatus(name, text) {
+        els.status.dataset.state = name;
+        els.statusText.textContent = text;
+      }
+
+      function setConsoleState(name) {
+        els.console.dataset.state = name;
+      }
+
+      function setFeedback(text) {
+        els.feedback.textContent = text;
+      }
+
+      function setAction(text) {
+        els.revealLabel.textContent = text;
+      }
+
+      function setEntryLabel(text) {
+        els.entry.setAttribute('aria-label', text);
+      }
+
+      function lockView() {
+        state.granted = false;
+        clearInterval(state.countdown);
+        setConsoleState('locked');
+        setStatus('locked', TEXT.statusLocked);
+        setFeedback(TEXT.feedbackLocked);
+        setAction(TEXT.actionVerify);
+        setEntryLabel(TEXT.ariaEntryLocked);
+      }
+
+      function grantAccess(ttlSeconds) {
+        state.granted = true;
+        state.deadline = Date.now() + ttlSeconds * 1000;
+        setConsoleState('ready');
+        setFeedback(TEXT.feedbackReady);
+        setAction(TEXT.actionOpen);
+        setEntryLabel(TEXT.ariaEntryReady);
+        startCountdown();
+      }
+
+      function expireAccess() {
+        state.granted = false;
+        state.deadline = 0;
+        clearInterval(state.countdown);
+        setConsoleState('expired');
+        setStatus('expired', TEXT.statusExpired);
+        setFeedback(TEXT.feedbackExpired);
+        setAction(TEXT.actionRetry);
+        setEntryLabel(TEXT.ariaEntryExpired);
+      }
+
+      function startCountdown() {
+        clearInterval(state.countdown);
+        tick();
+        state.countdown = setInterval(tick, 1000);
+      }
+
+      function tick() {
+        const left = state.deadline - Date.now();
+        if (left <= 0) {
+          expireAccess();
+          return;
+        }
+        const minutes = Math.floor(left / 60000);
+        const seconds = Math.floor((left % 60000) / 1000);
+        setStatus('ready', `${TEXT.statusVerifiedPrefix}${minutes}:${String(seconds).padStart(2, '0')}`);
+      }
+
+      /* ---------------------------------------------------------------- *
+       * Gate
+       * ---------------------------------------------------------------- */
+      const gateUrl = () => {
+        const url = new URL(CONFIG.unlockUrl);
+        url.searchParams.set('embed', '1');
+        url.searchParams.set('theme', currentTheme());
+        return url.toString();
+      };
+
+      function openGate() {
+        if (!els.gate.open) {
+          state.lastFocus = document.activeElement;
+          els.gate.showModal();
+          document.body.classList.add('is-locked');
+          els.gatePanel.focus({ preventScroll: true });
+        }
+
+        if (state.granted && Date.now() < state.deadline) {
+          startCountdown();
+          return;
+        }
+
+        const wasExpired = els.console.dataset.state === 'expired';
+        setConsoleState('verifying');
+        setStatus('verifying', TEXT.statusVerifying);
+        setFeedback(TEXT.feedbackVerifying);
+        setEntryLabel(TEXT.ariaEntryVerifying);
+
+        if (!state.frameLoaded || wasExpired) {
+          try {
+            state.frameLoaded = false;
+            els.gateLoading.classList.remove('is-gone');
+            const src = gateUrl();
+            els.frame.src = src;
+          } catch (_) {
+            els.gateLoadingText.textContent = TEXT.errorConfig;
+          }
+        }
+      }
+
+      function closeGate() {
+        if (els.gate.open) els.gate.close();
+      }
+
+      function onGateClosed() {
+        document.body.classList.remove('is-locked');
+
+        if (state.granted && Date.now() < state.deadline) {
+          startCountdown();
+        } else if (els.console.dataset.state === 'verifying') {
+          lockView();
+        }
+
+        if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
+          state.lastFocus.focus({ preventScroll: true });
+        }
+      }
+
+      function onGateMessage(event) {
+        if (!unlockOrigin || event.origin !== unlockOrigin) return;
+        const data = event.data || {};
+
+        if (data.type === 'gate:resize' && Number.isFinite(data.height)) {
+          const height = Math.max(360, Math.min(720, Math.round(data.height)));
+          els.frame.style.height = `${height}px`;
+        } else if (data.type === 'gate:granted') {
+          grantAccess(Number(data.ttlSeconds) || CONFIG.accessMinutes * 60);
+        } else if (data.type === 'gate:expired') {
+          expireAccess();
+        } else if (data.type === 'gate:verifying') {
+          setConsoleState('verifying');
+          setStatus('verifying', TEXT.statusVerifying);
+          setFeedback(TEXT.feedbackVerifying);
+          setEntryLabel(TEXT.ariaEntryVerifying);
+        } else if (data.type === 'gate:copied') {
+          clearTimeout(state.feedbackTimer);
+          setFeedback(TEXT.feedbackCopied);
+          state.feedbackTimer = setTimeout(() => {
+            if (state.granted) setFeedback(TEXT.feedbackReady);
+          }, 2200);
+        } else if (data.type === 'gate:close') {
+          closeGate();
+        }
+      }
+
+      function initGate() {
+        $$('[data-open-gate]').forEach((el) => {
+          el.addEventListener('click', (event) => {
+            event.preventDefault();
+            openGate();
+          });
+        });
+
+        els.gateClose.addEventListener('click', closeGate);
+        els.gate.addEventListener('click', (event) => {
+          if (event.target === els.gate) closeGate();
+        });
+        els.gate.addEventListener('close', onGateClosed);
+
+        els.frame.addEventListener('load', () => {
+          state.frameLoaded = true;
+          els.gateLoading.classList.add('is-gone');
+          syncFrameTheme();
+        });
+        els.frame.addEventListener('error', () => {
+          els.gateLoadingText.textContent = TEXT.errorFrame;
+        });
+
+        window.addEventListener('message', onGateMessage);
+      }
+
+      /* ---------------------------------------------------------------- *
+       * Boot
+       * ---------------------------------------------------------------- */
+      applyText();
+      bindConfig();
+      initTheme();
+      initTabs();
+      selectShell('powershell');
+      initGate();
+      lockView();
+    })();
+  </script>
+</body>
+</html>
